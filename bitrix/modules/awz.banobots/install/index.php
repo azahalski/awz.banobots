@@ -91,12 +91,75 @@ class awz_banobots extends CModule
         if(!$this->errors && !$DB->TableExists(implode('_', explode('.',$this->MODULE_ID)).'_ban')) {
             $this->errors = $DB->RunSQLBatch($_SERVER['DOCUMENT_ROOT'] . "/bitrix/modules/" . $this->MODULE_ID . "/install/db/".$connection->getType()."/ban.sql");
         }
+        if(!$this->errors) {
+            $this->upgradeBanTable($connection);
+        }
         if (!$this->errors) {
             return true;
         } else {
             $APPLICATION->ThrowException(implode("", $this->errors));
             return $this->errors;
         }
+    }
+
+    /**
+     * Миграция существующей таблицы банов: колонка IP_SUBNET + индексы под горячие запросы
+     */
+    function upgradeBanTable($connection)
+    {
+        $tableName = 'awz_banobots_ban';
+        if (!$connection->isTableExists($tableName)) {
+            return true;
+        }
+        $sqlHelper = $connection->getSqlHelper();
+        try {
+            $columns = $connection->getTableFields($tableName);
+        } catch (\Exception $e) {
+            $columns = array();
+        }
+        $isMysql = ($connection->getType() === 'mysql');
+        try {
+            if (!isset($columns['IP_SUBNET'])) {
+                if ($isMysql) {
+                    $connection->queryExecute("ALTER TABLE ".$sqlHelper->quote($tableName)." ADD COLUMN IP_SUBNET VARCHAR(16) NOT NULL DEFAULT '' AFTER IP");
+                } else {
+                    $connection->queryExecute("ALTER TABLE ".$sqlHelper->quote($tableName)." ADD COLUMN IP_SUBNET VARCHAR(16) NOT NULL DEFAULT ''");
+                }
+                // разовая привязка существующих записей к подсетям /24
+                if ($isMysql) {
+                    $connection->queryExecute(
+                        "UPDATE ".$sqlHelper->quote($tableName).
+                        " SET IP_SUBNET = CONCAT(SUBSTRING_INDEX(IP, '.', 3), '.')".
+                        " WHERE IP LIKE '%.%.%.%' AND IP_SUBNET = ''"
+                    );
+                } else {
+                    $connection->queryExecute(
+                        "UPDATE ".$sqlHelper->quote($tableName).
+                        " SET IP_SUBNET = split_part(IP, '.', 1)||'.'||split_part(IP, '.', 2)||'.'||split_part(IP, '.', 3)||'.'".
+                        " WHERE IP LIKE '%.%.%.%' AND IP_SUBNET = ''"
+                    );
+                }
+            }
+            $this->createIndexIfNotExists($connection, $tableName, 'AWZ_BANOBOTS_BAN_ACTIVE_IP', "({$sqlHelper->quote('ACTIVE')}, {$sqlHelper->quote('IP')})", $isMysql);
+            $this->createIndexIfNotExists($connection, $tableName, 'AWZ_BANOBOTS_BAN_ACTIVE_SUBNET', "({$sqlHelper->quote('ACTIVE')}, {$sqlHelper->quote('IP_SUBNET')})", $isMysql);
+            $this->createIndexIfNotExists($connection, $tableName, 'AWZ_BANOBOTS_BAN_DATE', "({$sqlHelper->quote('DATE_BAN')})", $isMysql);
+        } catch (\Exception $e) {
+        }
+        return true;
+    }
+
+    function createIndexIfNotExists($connection, $tableName, $indexName, $columnsSql, $isMysql)
+    {
+        if ($isMysql) {
+            $res = $connection->query("SHOW INDEX FROM ".$connection->getSqlHelper()->quote($tableName)." WHERE Key_name = '".$indexName."'");
+            if ($res->fetch()) {
+                return true;
+            }
+            $connection->queryExecute("ALTER TABLE ".$connection->getSqlHelper()->quote($tableName)." ADD INDEX ".$indexName." ".$columnsSql);
+        } else {
+            $connection->queryExecute("CREATE INDEX IF NOT EXISTS ".$indexName." ON ".$connection->getSqlHelper()->quote($tableName)." ".$columnsSql);
+        }
+        return true;
     }
 
     function UnInstallDB()

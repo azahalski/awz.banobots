@@ -164,15 +164,61 @@ class Handlers
                 $logPath = '';
                 continue;
             }
-            // нормализуем путь без обращения к несуществующему каталогу
-            $normalized = str_replace('\\', '/', $logPath);
-            if ($docRoot !== '' && strpos($normalized, $docRoot.'/') === 0) {
+            // нормализуем путь: схлопываем повторные слэши и лексически разрешаем '.'/'..',
+            // чтобы ' /x/../docroot/log' не обходил сравнение по сырой строке
+            $normalized = preg_replace('#/+#', '/', str_replace('\\', '/', $logPath));
+            if ($normalized === '' || $normalized[0] !== '/') {
+                // на Windows абсолютный путь вида D:/... после замены слэшей тоже начинается с буквы
+                if (!preg_match('#^[a-zA-Z]:/#', $normalized)) {
+                    $logPath = '';
+                    continue;
+                }
+                $winDrive = substr($normalized, 0, 2);
+                $normalized = $winDrive . preg_replace('#/+#', '/', substr($normalized, 2));
+            }
+            $prefix = '';
+            $parts = explode('/', $normalized);
+            $resolved = array();
+            foreach ($parts as $part) {
+                if ($part === '' || $part === '.') { continue; }
+                if ($part === '..') {
+                    $prev = end($resolved);
+                    // '..' после корня диска (D:) или корня (/) не поднимается выше
+                    if ($prev !== false) { array_pop($resolved); }
+                    continue;
+                }
+                if ($prefix === '' && preg_match('#^[a-zA-Z]:$#', $part)) {
+                    $prefix = $part;
+                    continue;
+                }
+                $resolved[] = $part;
+            }
+            $resolvedPath = $prefix . '/' . implode('/', $resolved);
+            if (!self::isAllowedLogFile($resolvedPath)) {
+                $logPath = '';
+                continue;
+            }
+            // канонизируем ближайший существующий родительский каталог через realpath и достраиваем остаток
+            $existing = $resolvedPath;
+            while ($existing !== '' && !file_exists($existing)) {
+                $parent = dirname($existing);
+                if ($parent === $existing) { break; }
+                $existing = $parent;
+            }
+            $realExisting = realpath($existing);
+            if ($realExisting === false) {
+                $logPath = '';
+                continue;
+            }
+            $canonical = rtrim(str_replace('\\', '/', $realExisting), '/') . substr($resolvedPath, strlen($existing));
+            if ($docRoot !== '' && ($canonical === $docRoot || strpos($canonical, $docRoot.'/') === 0)) {
                 // внутри web-root писать нельзя даже в несуществующий каталог
                 $logPath = '';
                 continue;
             }
+            $logPath = $canonical;
             $logDir = dirname($logPath);
-            if (self::isAllowedLogFile($logPath) && $logDir && !is_dir($logDir)) {
+            if ($logDir && !is_dir($logDir)) {
                 @mkdir($logDir, defined('BX_DIR_PERMISSIONS') ? BX_DIR_PERMISSIONS : 0755, true);
             }
         }
@@ -217,12 +263,10 @@ class Handlers
                 $banned = false;
                 $subnetMode = Option::get(self::MODULE_ID, 'BAN_SUBNET', 'Y', "") === 'Y';
                 if ($subnetMode) {
-                    // блокировка по подсети /24 (256 IP): один запрос LIKE покрывает и точный IP
+                    // блокировка по подсети /24 (256 IP): точное совпадение по колонке IP_SUBNET (индекс ACTIVE+IP_SUBNET)
                     $ipParts = explode('.', $ip);
                     if (count($ipParts) === 4 && ctype_digit($ipParts[0]) && ctype_digit($ipParts[1]) && ctype_digit($ipParts[2])) {
-                        $subnet = $ipParts[0].'.'.$ipParts[1].'.'.$ipParts[2].'.';
-                        // ORM: 'IP' => '14.169.80.%' => SQL: IP LIKE '14.169.80.%'
-                        $arFilter['IP'] = $subnet.'%';
+                        $arFilter['=IP_SUBNET'] = $ipParts[0].'.'.$ipParts[1].'.'.$ipParts[2].'.';
                     } else {
                         $arFilter['=IP'] = $ip;
                     }
@@ -379,6 +423,15 @@ class Handlers
         }
     }
 
+    protected static function getSubnetFromIp($ip)
+    {
+        $ipParts = explode('.', (string)$ip);
+        if (count($ipParts) === 4 && ctype_digit($ipParts[0]) && ctype_digit($ipParts[1]) && ctype_digit($ipParts[2])) {
+            return $ipParts[0].'.'.$ipParts[1].'.'.$ipParts[2].'.';
+        }
+        return '';
+    }
+
     protected static function addBanRecord($ip, $countryCode, $userAgent)
     {
         $page = $_SERVER['REQUEST_URI'] ?? '';
@@ -398,6 +451,7 @@ class Handlers
             Tables\BanTable::add(array(
                 'DATE_BAN' => new \Bitrix\Main\Type\DateTime(),
                 'IP' => mb_substr(self::sanitizeLogValue($ip), 0, 50),
+                'IP_SUBNET' => self::getSubnetFromIp($ip),
                 'COUNTRY' => mb_substr(self::sanitizeLogValue($countryCode), 0, 10),
                 'USER_AGENT' => mb_substr(self::sanitizeLogValue($userAgent), 0, 500),
                 'PAGE' => mb_substr(self::sanitizeLogValue($page), 0, 500),

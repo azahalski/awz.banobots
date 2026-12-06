@@ -31,6 +31,10 @@ class BanTable extends DataManager
                 }),
             (new StringField('IP'))
                 ->configureSize(50),
+            // префикс IP "a.b.c." для быстрого поиска по подсети /24 (заполняется автоматически при добавлении записи)
+            (new StringField('IP_SUBNET'))
+                ->configureSize(16)
+                ->configureDefaultValue(''),
             (new StringField('COUNTRY'))
                 ->configureSize(10),
             (new StringField('USER_AGENT'))
