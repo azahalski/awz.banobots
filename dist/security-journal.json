@@ -5,15 +5,15 @@
   },
   "current_state": {
     "status": "needs_review",
-    "last_run_id": "awz.banobots-1796524881",
+    "last_run_id": "awz.banobots-1797501429",
     "archive_sha256": null,
-    "open_findings": 0,
+    "open_findings": 2,
     "blocking_findings_open": 0,
     "false_positive_findings": 0,
-    "accepted_risk_findings": 2,
-    "fixed_findings": 0,
+    "accepted_risk_findings": 0,
+    "fixed_findings": 2,
     "removed_findings": 0,
-    "total_findings": 2
+    "total_findings": 4
   },
   "runs": [
     {
@@ -32,6 +32,23 @@
         "reopened_findings": 0,
         "resolved_since_previous_run": 0
       }
+    },
+    {
+      "run_id": "awz.banobots-1797501429",
+      "created_at": "2026-12-17T10:00:57+00:00",
+      "archive_sha256": null,
+      "scanner_request_id": "awz.banobots-1797501429",
+      "input_summary": "Обнаружено 2 уязвимости (обе low, связанные в одну цепочку произвольной записи лог-файла по пути из настроек) в 2 файлах при анализе 60 целевых файлов модуля. Максимальная severity: low. Все сигналы recon проверены: eval() в options.php:310 — безопасен (死代码 в блоке <?if(false){?>, literal display placeholder); preg_match pattern injection в handlers.php:38 — безопасен (паттерн проходит preg_quote); ->exec() в usermodel.php — ORM-исполнение параметризованного запроса, не OS-команда; include/require только с фиксированными $_SERVER['DOCUMENT_ROOT'] путями; SQL — ORM-фильтры и queryExecute с placeholders, инъекций нет; unserialize отсутствует; Open Redirect отсутствует (LocalRedirect от $saveUrl конструируется на той же странице); данные банов (IP/UA/PAGE/REFERER) санизируются при записи (strip кавычек/HTML/контрольных символов), stored-XSS в админ-списке исключен; AJAX-контроллер banobots.config.permissions имеет Authentication+Csrf+HttpMethod(POST) и проверку AccessController::can; обработчик OnAfterUserUpdate использует только (int)-приведения и $helper->getInsertIgnore; SQL в unstep.php:13 содержит опечатку ('$moduleId' в одинарных кавычках — буквальная строка, не переменная), но это баг а не уязвимость.",
+      "summary": {
+        "current_scan_findings": 2,
+        "severity_counts": {
+          "low": 2
+        },
+        "new_findings": 2,
+        "still_open_findings": 0,
+        "reopened_findings": 0,
+        "resolved_since_previous_run": 2
+      }
     }
   ],
   "findings": [
@@ -40,18 +57,15 @@
       "fingerprint": "672dd84dfc86092a9e4bb7ee1d289022",
       "type": "Path Traversal",
       "severity": "low",
-      "status": "accepted_risk",
+      "status": "fixed",
       "first_seen_run_id": "awz.banobots-1796524881",
       "last_seen_run_id": "awz.banobots-1796524881",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.banobots-1797501429",
       "original_location": {
         "file": "lib/handlers.php",
         "line": "75-115,156-224,415-416"
       },
-      "current_location": {
-        "file": "lib/handlers.php",
-        "line": "75-115,156-224,415-416"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "lib/handlers.php",
         "line": "75-115,156-224,415-416",
@@ -129,26 +143,34 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.banobots-1797501429",
+          "event": "resolved",
+          "at": "2026-12-17T10:00:57+00:00",
+          "status": "fixed"
         }
-      ]
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.banobots-1797501429",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
     },
     {
       "journal_finding_id": "JF-00002",
       "fingerprint": "ed4fc420f57011146ec11e7b84e01d9d",
       "type": "Path Traversal",
       "severity": "low",
-      "status": "accepted_risk",
+      "status": "fixed",
       "first_seen_run_id": "awz.banobots-1796524881",
       "last_seen_run_id": "awz.banobots-1796524881",
-      "resolved_run_id": null,
+      "resolved_run_id": "awz.banobots-1797501429",
       "original_location": {
         "file": "options.php",
         "line": "76-89,329-347"
       },
-      "current_location": {
-        "file": "options.php",
-        "line": "76-89,329-347"
-      },
+      "current_location": null,
       "latest_vulnerability": {
         "file": "options.php",
         "line": "76-89,329-347",
@@ -226,6 +248,119 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.banobots-1797501429",
+          "event": "resolved",
+          "at": "2026-12-17T10:00:57+00:00",
+          "status": "fixed"
+        }
+      ],
+      "resolution": {
+        "type": "not_reproduced_after_rescan",
+        "resolved_in_run": "awz.banobots-1797501429",
+        "reason": "The reviewed scan no longer reports a matching finding for the current archive."
+      }
+    },
+    {
+      "journal_finding_id": "JF-00003",
+      "fingerprint": "2f74a4285930c1d93b4857017f5d1928",
+      "type": "Path Traversal",
+      "severity": "low",
+      "status": "open",
+      "first_seen_run_id": "awz.banobots-1797501429",
+      "last_seen_run_id": "awz.banobots-1797501429",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "lib/handlers.php",
+        "line": "89-115,156-218"
+      },
+      "current_location": {
+        "file": "lib/handlers.php",
+        "line": "89-115,156-218"
+      },
+      "latest_vulnerability": {
+        "file": "lib/handlers.php",
+        "line": "89-115,156-218",
+        "type": "Path Traversal",
+        "severity": "low",
+        "description": "Подтверждена Path Traversal цепочка: путь файла лога (LOG_FILE_BAN / LOG_FILE_BOTS / LOG_FILE_COUNTRY) хранится в опциях модуля как произвольная строка, заданная администратором, и без изменений попадает в self::appendLog() (handlers.php:89-95), где выполняется file_put_contents($file, ...) от этого пути. Значения читаются из Option::get на handlers.php:156-158 и проходят через автобан-хендлер autoBanByCountryAllowList(). Реализованы смягчающие меры: only .txt/.log extensions allowed (isAllowedLogFile, handlers.php:75-80), relative paths rejected (handlers.php:163-166), path normalization via realpath + DOCUMENT_ROOT comparison prevents writing inside web-root (handlers.php:201-218), log content sanitized (sanitizeLogValue, handlers.php:82-87). Однако пользовательский контент (IP из X-Forwarded-For, User-Agent, Referer from $_SERVER) — данные атакующего — записываются в произвольный вне-web-root файл по пути, выбранному оператором с SETT_EDIT правами. Эксплуатируемость ограничена: требует привилегий редактирования настроек модуля (AccessController::isEditSettings), запись только .txt/.log, вне DOCUMENT_ROOT.",
+        "recommendation": "Хранить логи только в фиксированном каталоге модуля (например /upload/bitrix/awz.banobots/logs/) вместо произвольного абсолютного пути из настроек. Имя файла формировать на сервере из allowlist (ban.log, bots.log, country.log) вместо сохранения полного пути администратором. Дополнительно: IP из заголовков (Manager::getRealIp) валидировать как валидный IP-адрес (filter_var с FILTER_VALIDATE_IP) перед записью.",
+        "fix": "Before:\n$banFile = trim((string)Option::get(self::MODULE_ID, 'LOG_FILE_BAN', '', \"\"));\n...\nfile_put_contents($file, $line . PHP_EOL, FILE_APPEND | LOCK_EX);\n\nAfter:\n$logDir = rtrim(realpath(__DIR__ . '/../../logs'), '/') ; // фиксированный каталог логов\n$allowList = ['ban' => 'ban.log', 'bots' => 'bots.log', 'country' => 'country.log'];\n$banFile = $logDir . '/' . $allowList['ban'];\nfile_put_contents($banFile, $line . PHP_EOL, FILE_APPEND | LOCK_EX);",
+        "reviewed": {
+          "oldSeverity": "low",
+          "newSeverity": "low",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.banobots-1797501429",
+          "event": "detected",
+          "at": "2026-12-17T10:00:57+00:00",
+          "location": {
+            "file": "lib/handlers.php",
+            "line": "89-115,156-218"
+          },
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "journal_finding_id": "JF-00004",
+      "fingerprint": "c4aaa2fbff6670314c4555175d5b7da5",
+      "type": "Path Traversal",
+      "severity": "low",
+      "status": "open",
+      "first_seen_run_id": "awz.banobots-1797501429",
+      "last_seen_run_id": "awz.banobots-1797501429",
+      "resolved_run_id": null,
+      "original_location": {
+        "file": "options.php",
+        "line": "76-89,329-347"
+      },
+      "current_location": {
+        "file": "options.php",
+        "line": "76-89,329-347"
+      },
+      "latest_vulnerability": {
+        "file": "options.php",
+        "line": "76-89,329-347",
+        "type": "Path Traversal",
+        "severity": "low",
+        "description": "Подтверждена сопутствующая половина цепочки с lib/handlers.php: форма настроек options.php сохраняет поля LOG_FILE_BAN, LOG_FILE_BOTS, LOG_FILE_COUNTRY как произвольные строки (options.php:84-87: Option::set($module_id, $optName, $val, \"\")) без проверки расширения файла и расположения пути относительно DOCUMENT_ROOT. Вывод формы экранирован htmlspecialcharsbx (options.php:330,338,346), сохранение требует AccessController::isEditSettings() + check_bitrix_sessid() (options.php:57-64), поэтому форма сама по себе не уязвима для XSS/CSRF. Риск только в том, что значение пути не валидируется на границе ввода (POST) перед сохранением в Option. Небезопасное значение впоследствии используется в appendLog(handlers.php:89-115) как path для file_put_contents.",
+        "recommendation": "Валидировать путь на этапе сохранения: разрешать только absolute пути вне DOCUMENT_ROOT с расширением .log/.txt (preg_match('#^[a-zA-Z]:[\\\\/]|^/# для Windows/Unix), realpath-канонизация, отрицание префикса DOCUMENT_ROOT), иначе отбрасывать значение. Перейти на хранение имён файлов из allowlist (ban.log, bots.log, country.log), а полный путь формировать на сервере.",
+        "fix": "Before:\nforeach($optionNames as $optName){\n    $val = (string)$request->get($optName);\n    Option::set($module_id, $optName, $val, \"\");\n}\n\nAfter:\nforeach($optionNames as $optName){\n    $val = (string)$request->get($optName);\n    if (in_array($optName, ['LOG_FILE_BAN','LOG_FILE_BOTS','LOG_FILE_COUNTRY'], true)) {\n        if (!self::validateLogPath($val)) { $val = ''; }\n    }\n    Option::set($module_id, $optName, $val, \"\");\n}\n// validateLogPath: realpath check, outside DOCUMENT_ROOT, .log/.txt extension only",
+        "reviewed": {
+          "oldSeverity": "low",
+          "newSeverity": "low",
+          "changed": false,
+          "category": "kept-as-reported",
+          "versionScope": "current",
+          "version": "current",
+          "currentVersionRelevance": "present-in-current-scan",
+          "action": "fix",
+          "confidence": "medium",
+          "rationale": "Severity left unchanged after review; no stronger Bitrix/BUS-specific downgrade condition was identified from the journal text alone."
+        }
+      },
+      "events": [
+        {
+          "run_id": "awz.banobots-1797501429",
+          "event": "detected",
+          "at": "2026-12-17T10:00:57+00:00",
+          "location": {
+            "file": "options.php",
+            "line": "76-89,329-347"
+          },
+          "status": "open"
         }
       ]
     }
