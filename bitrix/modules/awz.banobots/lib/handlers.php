@@ -263,10 +263,10 @@ class Handlers
                 $banned = false;
                 $subnetMode = Option::get(self::MODULE_ID, 'BAN_SUBNET', 'Y', "") === 'Y';
                 if ($subnetMode) {
-                    // блокировка по подсети /24 (256 IP): точное совпадение по колонке IP_SUBNET (индекс ACTIVE+IP_SUBNET)
-                    $ipParts = explode('.', $ip);
-                    if (count($ipParts) === 4 && ctype_digit($ipParts[0]) && ctype_digit($ipParts[1]) && ctype_digit($ipParts[2])) {
-                        $arFilter['=IP_SUBNET'] = $ipParts[0].'.'.$ipParts[1].'.'.$ipParts[2].'.';
+                    // блокировка по подсети: IPv4 /24, IPv6 /64 — точное совпадение по колонке IP_SUBNET (индекс ACTIVE+IP_SUBNET)
+                    $subnet = Tables\BanTable::getSubnetPrefix($ip);
+                    if ($subnet !== '') {
+                        $arFilter['=IP_SUBNET'] = $subnet;
                     } else {
                         $arFilter['=IP'] = $ip;
                     }
@@ -425,11 +425,8 @@ class Handlers
 
     protected static function getSubnetFromIp($ip)
     {
-        $ipParts = explode('.', (string)$ip);
-        if (count($ipParts) === 4 && ctype_digit($ipParts[0]) && ctype_digit($ipParts[1]) && ctype_digit($ipParts[2])) {
-            return $ipParts[0].'.'.$ipParts[1].'.'.$ipParts[2].'.';
-        }
-        return '';
+        // IPv4 /24 и IPv6 /64 — общая логика с ORM-таблицей
+        return Tables\BanTable::getSubnetPrefix($ip);
     }
 
     protected static function addBanRecord($ip, $countryCode, $userAgent)

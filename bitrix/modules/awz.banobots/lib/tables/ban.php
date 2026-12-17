@@ -31,9 +31,9 @@ class BanTable extends DataManager
                 }),
             (new StringField('IP'))
                 ->configureSize(50),
-            // префикс IP "a.b.c." для быстрого поиска по подсети /24 (заполняется автоматически при добавлении записи)
+            // префикс IP "a.b.c." (IPv4 /24) либо "xxxx:xxxx:xxxx:xxxx:" (IPv6 /64)
             (new StringField('IP_SUBNET'))
-                ->configureSize(16)
+                ->configureSize(24)
                 ->configureDefaultValue(''),
             (new StringField('COUNTRY'))
                 ->configureSize(10),
@@ -49,12 +49,19 @@ class BanTable extends DataManager
         );
     }
 
-    // префикс IP "a.b.c." для быстрого поиска по подсети /24
+    // префикс IP "a.b.c." (IPv4 /24) либо "xxxx:xxxx:xxxx:xxxx:" (IPv6 /64, 20 символов)
     public static function getSubnetPrefix($ip)
     {
-        $ipParts = explode('.', (string)$ip);
+        $ip = trim((string)$ip);
+        $ipParts = explode('.', $ip);
         if (count($ipParts) === 4 && ctype_digit($ipParts[0]) && ctype_digit($ipParts[1]) && ctype_digit($ipParts[2])) {
             return $ipParts[0].'.'.$ipParts[1].'.'.$ipParts[2].'.';
+        }
+        // IPv6: первые 4 hextets /64-префикса, канонично через inet_pton
+        // (корректно разворачивает "::", "%",zone и IPv4-mapped формы)
+        $bin = @inet_pton($ip);
+        if ($bin !== false && strlen($bin) === 16) {
+            return implode(':', str_split(bin2hex(substr($bin, 0, 8)), 4)).':';
         }
         return '';
     }

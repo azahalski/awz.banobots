@@ -54,6 +54,47 @@ $aTabs[] = array(
 $saveUrl = $APPLICATION->GetCurPage(false).'?mid='.htmlspecialcharsbx($module_id).'&lang='.LANGUAGE_ID.'&mid_menu=1';
 $tabControl = new CAdminTabControl("tabControl", $aTabs);
 
+// Тест длины колонки IP_SUBNET: для IPv6 /64-префикса ("ffff:ffff:ffff:ffff:" = 20 символов) нужно не менее 24
+$subnetColLen = 0;
+$subnetColOk = false;
+$subnetFixSql = '';
+try {
+    $subnetConn = Application::getInstance()->getConnection();
+    $subnetConnType = $subnetConn->getType();
+    if ($subnetConnType === 'mysql') {
+        $subnetRes = $subnetConn->query("SHOW COLUMNS FROM `awz_banobots_ban` LIKE 'IP_SUBNET'");
+        $subnetRow = $subnetRes->fetch();
+        if ($subnetRow && preg_match('#varchar\((\d+)\)#i', (string)($subnetRow['Type'] ?? ''), $subnetM)) {
+            $subnetColLen = (int)$subnetM[1];
+        }
+    } elseif ($subnetConnType === 'pgsql') {
+        $subnetRes = $subnetConn->query(
+            "SELECT character_maximum_length FROM information_schema.columns".
+            " WHERE table_name = 'awz_banobots_ban' AND column_name = 'IP_SUBNET'"
+        );
+        $subnetRow = $subnetRes->fetch();
+        if ($subnetRow) {
+            $subnetColLen = (int)($subnetRow['character_maximum_length'] ?? 0);
+        }
+    } else {
+        // неизвестный тип БД - считаем колонку пригодной
+        $subnetColLen = 24;
+        $subnetColOk = true;
+    }
+    if ($subnetColLen > 0) {
+        $subnetColOk = ($subnetColLen >= 24);
+        if (!$subnetColOk) {
+            $qSubnetTable = $subnetConn->getSqlHelper()->quote('awz_banobots_ban');
+            $subnetFixSql = ($subnetConnType === 'mysql')
+                ? "ALTER TABLE {$qSubnetTable} MODIFY IP_SUBNET VARCHAR(24) NOT NULL DEFAULT ''"
+                : "ALTER TABLE {$qSubnetTable} ALTER COLUMN IP_SUBNET TYPE VARCHAR(24)";
+        }
+    }
+} catch (\Exception $e) {
+    $subnetColLen = 0;
+    $subnetColOk = false;
+}
+
 if ($request->getRequestMethod()==='POST' && AccessController::isEditSettings() && ($request->get('ClearBans') || $request->get('Update')))
 {
     if (!check_bitrix_sessid())
@@ -186,6 +227,36 @@ $tabControl->Begin();
                 <?$val = Option::get($module_id, "BAN_SUBNET", "Y", "");?>
                 <input type="checkbox" value="Y" name="BAN_SUBNET" <?if ($val=="Y") echo "checked";?>>
                 <div style="margin-top:5px;color:#666;"><?=Loc::getMessage('AWZ_BANOBOTS_OPT_BAN_SUBNET_DESC')?></div>
+            </td>
+        </tr>
+
+        <tr>
+            <td><?=Loc::getMessage('AWZ_BANOBOTS_OPT_IP_SUBNET_TEST')?></td>
+            <td>
+                <?
+                if ($subnetColLen === 0) {
+                    ?>
+                    <div style="color:#b26b00;"><?=Loc::getMessage('AWZ_BANOBOTS_OPT_IP_SUBNET_TEST_UNKNOWN')?></div>
+                    <?
+                } elseif ($subnetColOk) {
+                    ?>
+                    <div style="color:#3a7d3a;">
+                        <?=Loc::getMessage('AWZ_BANOBOTS_OPT_IP_SUBNET_TEST_OK', array('#LEN#' => $subnetColLen))?>
+                    </div>
+                    <?
+                } else {
+                    ?>
+                    <div class="ui-alert ui-alert-warning">
+                        <span class="ui-alert-message">
+                            <?=Loc::getMessage('AWZ_BANOBOTS_OPT_IP_SUBNET_TEST_FAIL', array('#LEN#' => $subnetColLen))?>
+                            <div style="margin-top:5px;font-family:monospace;word-break:break-all;background:#f6f6f6;padding:6px;border-radius:4px;">
+                                <?=htmlspecialcharsbx($subnetFixSql)?>
+                            </div>
+                        </span>
+                    </div>
+                    <?
+                }
+                ?>
             </td>
         </tr>
 
