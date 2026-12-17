@@ -26,7 +26,10 @@ if(AccessController::isViewSettings() || AccessController::isViewRight()){
     if(AccessController::isViewSettings()) {
         $level2[] = [
             "text" => Loc::getMessage('AWZ_ADMIN_MENU_NAME_BAN_LIST'),
-            "url" => "awz_banobots_ban_list.php?lang=".LANGUAGE_ID
+            "url" => "awz_banobots_ban_list.php?lang=".LANGUAGE_ID,
+            "more_url"=>[
+                "awz_banobots_ban_edit.php?lang=".LANGUAGE_ID,
+            ]
         ];
     }
     $items[] = [

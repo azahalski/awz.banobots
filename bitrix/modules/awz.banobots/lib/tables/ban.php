@@ -48,4 +48,36 @@ class BanTable extends DataManager
                 ->configureDefaultValue(true),
         );
     }
+
+    // префикс IP "a.b.c." для быстрого поиска по подсети /24
+    public static function getSubnetPrefix($ip)
+    {
+        $ipParts = explode('.', (string)$ip);
+        if (count($ipParts) === 4 && ctype_digit($ipParts[0]) && ctype_digit($ipParts[1]) && ctype_digit($ipParts[2])) {
+            return $ipParts[0].'.'.$ipParts[1].'.'.$ipParts[2].'.';
+        }
+        return '';
+    }
+
+    public static function onBeforeAdd(\Bitrix\Main\ORM\Event $event)
+    {
+        $fields = $event->getParameter('fields');
+        $result = new \Bitrix\Main\ORM\EventResult();
+        $result->modifyFields(array(
+            'IP_SUBNET' => self::getSubnetPrefix(isset($fields['IP']) ? (string)$fields['IP'] : '')
+        ));
+        return $result;
+    }
+
+    public static function onBeforeUpdate(\Bitrix\Main\ORM\Event $event)
+    {
+        $fields = $event->getParameter('fields');
+        $result = new \Bitrix\Main\ORM\EventResult();
+        if (array_key_exists('IP', $fields)) {
+            $result->modifyFields(array(
+                'IP_SUBNET' => self::getSubnetPrefix((string)$fields['IP'])
+            ));
+        }
+        return $result;
+    }
 }

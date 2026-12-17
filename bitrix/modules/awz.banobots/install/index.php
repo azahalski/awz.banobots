@@ -239,6 +239,7 @@ class awz_banobots extends CModule
     {
         DeleteDirFilesEx("/bitrix/components/awz/banobots.config.permissions");
         DeleteDirFilesEx("/bitrix/admin/awz_banobots_ban_list.php");
+        DeleteDirFilesEx("/bitrix/admin/awz_banobots_ban_edit.php");
         return true;
     }
 

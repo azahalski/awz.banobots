@@ -45,9 +45,18 @@ class BanList extends IList implements IParams {
 
     public static function getParams(): array
     {
+        $btn = array();
+        if(AccessController::isEditSettings()){
+            $btn['add'] = array(
+                'TEXT' => Loc::getMessage('AWZ_BANOBOTS_S_BAN_LIST_ADD'),
+                'ICON' => 'btn_new',
+                'LINK' => 'awz_banobots_ban_edit.php?lang='.LANG,
+            );
+        }
         $arParams = array(
             "ENTITY" => "\\Awz\\Banobots\\Tables\\BanTable",
-            "BUTTON_CONTEXTS"=>array(),
+            "FILE_EDIT" => "awz_banobots_ban_edit.php",
+            "BUTTON_CONTEXTS" => $btn,
             "ADD_GROUP_ACTIONS"=>array("edit","delete"),
             "ADD_LIST_ACTIONS"=>array("delete"),
             "FIND"=>array(),

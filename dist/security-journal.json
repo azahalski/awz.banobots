@@ -76,7 +76,7 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski",
-          "updated_at": "2026-12-06T18:56:37+00:00"
+          "updated_at": "2026-12-08T16:19:33+00:00"
         }
       },
       "events": [
@@ -102,6 +102,30 @@
           "run_id": "awz.banobots-1796524881",
           "event": "partner_disposition_updated",
           "at": "2026-12-06T18:56:37+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.banobots-1796524881",
+          "event": "partner_disposition_updated",
+          "at": "2026-12-06T22:01:12+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.banobots-1796524881",
+          "event": "partner_disposition_updated",
+          "at": "2026-12-07T21:12:45+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.banobots-1796524881",
+          "event": "partner_disposition_updated",
+          "at": "2026-12-08T16:19:33+00:00",
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
@@ -149,7 +173,7 @@
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski",
-          "updated_at": "2026-12-06T18:56:37+00:00"
+          "updated_at": "2026-12-08T16:19:33+00:00"
         }
       },
       "events": [
@@ -175,6 +199,30 @@
           "run_id": "awz.banobots-1796524881",
           "event": "partner_disposition_updated",
           "at": "2026-12-06T18:56:37+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.banobots-1796524881",
+          "event": "partner_disposition_updated",
+          "at": "2026-12-06T22:01:12+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.banobots-1796524881",
+          "event": "partner_disposition_updated",
+          "at": "2026-12-07T21:12:45+00:00",
+          "status": "accepted_risk",
+          "note": "",
+          "author": "Andrew Zahalski"
+        },
+        {
+          "run_id": "awz.banobots-1796524881",
+          "event": "partner_disposition_updated",
+          "at": "2026-12-08T16:19:33+00:00",
           "status": "accepted_risk",
           "note": "",
           "author": "Andrew Zahalski"
